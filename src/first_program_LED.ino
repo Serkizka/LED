@@ -1,8 +1,11 @@
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <ESPmDNS.h>
 #include <NetworkUdp.h>
 #include <ArduinoOTA.h>
+#include <UniversalTelegramBot.h>
 #include "secrets.h"
+
 
 // NeoPixel Ring simple sketch (c) 2013 Shae Erisson
 // Released under the GPLv3 license to match the rest of the
@@ -25,11 +28,68 @@
 // strandtest example for more information on possible values.
 Adafruit_NeoPixel pixels(NUMPIXELS, PIN, NEO_BRG + NEO_KHZ800);
 
+String owner_chat_id = "";
+
+
+WiFiClientSecure secured_client;
+UniversalTelegramBot bot(BOT_TOKEN, secured_client); // This line initializes the bot
+unsigned long bot_lasttime;
+
 
 uint32_t last_ota_time = 0;
 
 int i = 0;
 int dir = 1;
+
+//Colors
+const uint32_t red = pixels.Color(255, 0, 0);
+const uint32_t orange = pixels.Color(255, 20, 0);
+const uint32_t yellow = pixels.Color(30, 10, 0);
+
+// void handleMessages(int newMessages) {
+// 		for (int m = 0; i < newMessages; m++) {
+// 			String incoming_chat_id = bot.messages[i].chat_id;
+// 			String text = bot.messages[i].text;
+
+// 		if (owner_chat_id.length() == 0) {
+//       owner_chat_id = incoming_chat_id;
+//       bot.sendMessage(owner_chat_id, "\n👋 Click /start to feed your pet 🦴🐶🍖");
+//     }
+		
+// 		if (text == "/start") {
+// 			bot.sendMessage(incoming_chat_id,
+// 			"You can choose: \n"
+// 			"/open or /close");
+// 			return;
+// 		}
+// 		if (text == "/open") {
+// 			bot.sendMessage(
+// 			incoming_chat_id,
+// 			"⏱️ For how long should I open it?\n"
+// 			"Write seconds from " + String(min_time_to_open) + " to " + String(max_time_to_open)
+// 			);
+// 			waitingForTime = true;
+// 			return;
+// 		}
+// 		if (text == "/close") {
+// 			feeder.write(pos_close);
+// 			bot.sendMessage(incoming_chat_id, "Closed ✅");
+// 			return;
+// 		}
+// 		if (waitingForTime) {
+// 			int seconds = text.toInt();
+
+// 			waitingForTime = false;
+// 			bot.sendMessage(incoming_chat_id, "Open for " + String(seconds) + " seconds");
+// 			feeder.write(pos_open);
+// 			delay(seconds * 1000);
+// 			feeder.write(pos_close);
+// 			bot.sendMessage(incoming_chat_id, "Done ✅");
+// 			bot.sendMessage(incoming_chat_id, "\nClick /start to feed your pet 🦴🐶🍖");
+// 			return;
+// 		}
+// 	}
+// }
 
 void setup() {
 pixels.begin(); // INITIALIZE NeoPixel strip object (REQUIRED)
@@ -100,9 +160,9 @@ void loop() {
 
   if (currentMillis - previousMillis >= 2000) {
   pixels.clear();
-  pixels.setPixelColor(i, 255, 0, 0);
-  pixels.setPixelColor(j, 255, 20, 0);
-  pixels.setPixelColor(n, 30, 10, 0);
+  pixels.setPixelColor(i, red);
+  pixels.setPixelColor(j, orange);
+  pixels.setPixelColor(n, yellow);
   Serial.printf("I: %i\n", i);
   Serial.printf("J: %i\n", j);
   Serial.printf("N: %i\n", n);
