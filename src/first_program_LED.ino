@@ -4,7 +4,12 @@
 #include <NetworkUdp.h>
 #include <ArduinoOTA.h>
 #include <UniversalTelegramBot.h>
-#include "secrets.h"
+
+#if __has_include("secrets.h")
+  #include "secrets.h"
+#else
+  #include "secrets_example.h"
+#endif
 
 
 // NeoPixel Ring simple sketch (c) 2013 Shae Erisson
